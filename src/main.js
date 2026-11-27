@@ -111,6 +111,41 @@ const sections = chapterLinks.map((link) => document.querySelector(link.hash));
 const milestones = yearLinks.map((link) => document.querySelector(link.hash));
 let readingFrame = null;
 
+const filmFrame = document.querySelector(".film-frame");
+const portraits = document.querySelector(".portrait-field");
+const origins = document.querySelector(".origins");
+const yearImages = Array.from(document.querySelectorAll(".milestone-image"));
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function viewportProgress(top, start, end) {
+  const t = Math.max(0, Math.min(1, (start - top) / (start - end)));
+  return t * t * (3 - 2 * t);
+}
+
+function updateScrollEffects() {
+  if (reducedMotion.matches) return;
+
+  const height = innerHeight;
+  const film = viewportProgress(filmFrame.getBoundingClientRect().top, height * 0.92, height * 0.24);
+  const minimumScale = innerWidth <= 640 ? 0.79 : 0.60;
+  filmFrame.style.setProperty("--film-scale", minimumScale + film * (1 - minimumScale));
+
+  const drift = viewportProgress(portraits.getBoundingClientRect().top, height, height * 0.13);
+  portraits.style.setProperty("--portraits", drift);
+
+  const origin = viewportProgress(origins.getBoundingClientRect().top, height, -height * 0.9);
+  origins.style.setProperty("--origin-shift", `${10 * origin - 5}%`);
+
+  for (const image of yearImages) {
+    const y = image.getBoundingClientRect().top;
+    const progress = viewportProgress(y, height, -height * 0.35);
+    const reveal = viewportProgress(y, height * 0.86, height * 0.37);
+    image.style.setProperty("--image-shift", `${9 * progress - 4.5}%`);
+    image.style.setProperty("--year-reveal", reveal * 0.9);
+  }
+}
+
+
 function markCurrent(links, index) {
   links.forEach((link, i) => {
     if (i === index) link.setAttribute("aria-current", "location");
@@ -132,6 +167,7 @@ function updateReading() {
   header.style.setProperty("--reading-progress", progress);
   markCurrent(chapterLinks, chapter);
   markCurrent(yearLinks, Math.max(year, 0));
+  updateScrollEffects();
 }
 
 function scheduleReading() {
@@ -141,10 +177,7 @@ function scheduleReading() {
 window.addEventListener("scroll", scheduleReading, { passive: true });
 window.addEventListener("resize", scheduleReading);
 window.addEventListener("load", scheduleReading);
+reducedMotion.addEventListener("change", scheduleReading);
 scheduleReading();
 
-initializeMosaic(
-  document.querySelector("#mosaic"),
-  document.querySelector("#replay-mosaic"),
-  `${import.meta.env.BASE_URL}media/archive.webp`,
-);
+initializeMosaic(`${import.meta.env.BASE_URL}media/archive.webp`);

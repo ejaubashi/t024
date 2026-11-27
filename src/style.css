@@ -279,13 +279,6 @@ a { color: inherit; text-decoration: none; }
   aspect-ratio: 780 / 480;
 }
 
-.artwork-stage canvas {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .artwork-placeholder {
   position: absolute;
   inset: 0;
@@ -362,7 +355,7 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   display: grid;
   width: 100%;
-  aspect-ratio: 2.05;
+  aspect-ratio: 1.9;
   place-items: center;
   overflow: hidden;
   color: var(--paper);
@@ -723,7 +716,6 @@ body:has(.film-dialog[open]) { overflow: hidden; }
   .hero-title { font-size: clamp(67px, 13vw, 107px); }
   .hero-intro { margin-top: 25px; }
   .artwork-placeholder { font-size: clamp(155px, 53vw, 400px); }
-  .film-launch { aspect-ratio: 1.6; }
 
   .voice {
     grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
@@ -854,4 +846,133 @@ body:has(.film-dialog[open]) { overflow: hidden; }
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* The opening photographs can cross the whole hero before their paths form. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+#mosaic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-layout {
+  position: relative;
+}
+
+.replay-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: .45;
+}
+
+.film-launch {
+  transform: scale(var(--film-scale, 1));
+  transform-origin: center top;
+  will-change: transform;
+}
+
+.film-frame { overflow: clip; }
+
+.voices-section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.voices-section > .shell { position: relative; }
+
+.portrait-field {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(300px, 36vw, 560px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.portrait-field img {
+  position: absolute;
+  width: clamp(65px, 11vw, 178px);
+  height: clamp(84px, 13vw, 220px);
+  object-fit: cover;
+  object-position: center 33%;
+  opacity: calc(var(--portraits, 0) * var(--photo-opacity));
+  transform: translateY(calc((1 - var(--portraits, 0)) * var(--photo-travel)));
+}
+
+.portrait-field img:nth-child(1) {
+  top: 12%;
+  left: 3%;
+  --photo-travel: -90px;
+  --photo-opacity: .35;
+}
+
+.portrait-field img:nth-child(2) {
+  top: 2%;
+  left: 41%;
+  --photo-travel: 108px;
+  --photo-opacity: .19;
+}
+
+.portrait-field img:nth-child(3) {
+  top: 34%;
+  right: 23%;
+  --photo-travel: 155px;
+  --photo-opacity: .42;
+}
+
+.portrait-field img:nth-child(4) {
+  top: 2%;
+  right: 4%;
+  --photo-travel: -66px;
+  --photo-opacity: .28;
+}
+
+.origins { overflow: clip; }
+
+.origins > img {
+  transform: translateY(var(--origin-shift, 0%)) scale(1.13);
+}
+
+.milestone-image { position: relative; isolation: isolate; }
+
+.milestone-image img {
+  transform: translateY(var(--image-shift, 0%)) scale(1.12);
+}
+
+.image-year {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff8ed;
+  font: italic 400 clamp(68px, 10.4vw, 146px) / 1 var(--display);
+  text-shadow: 0 2px 18px rgb(24 18 12 / .5);
+  opacity: var(--year-reveal, 0);
+  transform: translateY(calc((1 - var(--year-reveal, 0)) * 28px));
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .film-launch { aspect-ratio: 1.58; }
+  .film-launch:focus-visible { outline-offset: -5px; }
+  .portrait-field img:nth-child(1) { left: -5%; }
+  .portrait-field img:nth-child(3) { right: 7%; }
+  .portrait-field img:nth-child(4) { right: -6%; }
+  .image-year { font-size: clamp(68px, 18vw, 108px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-launch,
+  .origins > img,
+  .milestone-image img { transform: none; }
+
+  .portrait-field,
+  .image-year { display: none; }
 }

@@ -32,6 +32,7 @@
 
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
+        <canvas id="mosaic" role="img" aria-label="Archive photographs that gather into the number 20."></canvas>
         <div class="shell hero-layout">
           <div class="hero-copy">
             <p class="eyebrow label"><span aria-hidden="true"></span>2006 — 2026</p>
@@ -40,7 +41,10 @@
               <em>in the making.</em>
             </h1>
             <p class="hero-intro">Two decades of shaping places, and being shaped by the people who inhabit them.</p>
-            <a class="button button-primary" href="#film">
+            <button class="button button-primary" id="enter-archive" type="button" hidden>
+              Assemble the archive <span class="arrow arrow-right" aria-hidden="true"></span>
+            </button>
+            <a class="button button-primary" id="explore-story" href="#film">
               Explore the story <span class="arrow arrow-down" aria-hidden="true"></span>
             </a>
           </div>
@@ -52,7 +56,6 @@
             </div>
             <div class="artwork-stage">
               <span class="artwork-placeholder" aria-hidden="true">20</span>
-              <canvas id="mosaic" width="780" height="480" role="img" aria-label="The number 20 assembled from photographs of buildings, building sites, and drawings."></canvas>
             </div>
             <figcaption class="artwork-caption label">
               <span>Architecture in fragments</span>
@@ -73,20 +76,26 @@
             </div>
             <p>From a small renovation in Porto to a practice spanning the coast, the work has always begun with looking closely.</p>
           </div>
-          <figure class="film-frame">
-            <a href="./media/stillform-film.mp4" class="film-launch" id="film-launch" aria-label="Play What time makes possible, a 24-second studio film">
-              <img src="/media/courtyard.webp" alt="Evening light on a terraced limestone building and an olive tree by the Atlantic." width="1672" height="941" loading="lazy">
-              <span class="play-button" aria-hidden="true"><span></span></span>
-              <span class="film-runtime label" aria-hidden="true">00:24</span>
-            </a>
-            <figcaption class="film-caption label">
-              <span>What time makes possible</span><span>A Stillform studio film</span>
-            </figcaption>
-          </figure>
         </div>
+        <figure class="film-frame">
+          <a href="./media/stillform-film.mp4" class="film-launch" id="film-launch" aria-label="Play What time makes possible, a 24-second studio film">
+            <img src="/media/courtyard.webp" alt="Evening light on a terraced limestone building and an olive tree by the Atlantic." width="1672" height="941" loading="lazy">
+            <span class="play-button" aria-hidden="true"><span></span></span>
+            <span class="film-runtime label" aria-hidden="true">00:24</span>
+          </a>
+          <figcaption class="shell film-caption label">
+            <span>What time makes possible</span><span>A Stillform studio film</span>
+          </figcaption>
+        </figure>
       </section>
 
       <section class="voices-section section" id="people" aria-labelledby="people-title">
+        <div class="portrait-field" aria-hidden="true">
+          <img src="/media/ines.webp" alt="" loading="lazy">
+          <img src="/media/marta.webp" alt="" loading="lazy">
+          <img src="/media/nico.webp" alt="" loading="lazy">
+          <img src="/media/ines.webp" alt="" loading="lazy">
+        </div>
         <div class="shell">
           <div class="section-heading">
             <div>
@@ -169,6 +178,7 @@
               <article class="milestone" id="year-2006" aria-labelledby="title-2006">
                 <div class="milestone-image">
                   <img src="/media/place-2006.webp" alt="A restored plaster townhouse with painted shutters on a narrow Porto street." width="764" height="337" loading="lazy">
+                  <span class="image-year" aria-hidden="true">2006</span>
                 </div>
                 <div class="milestone-detail">
                   <p class="milestone-year label">2006 <span>Porto, Portugal</span></p>
@@ -179,6 +189,7 @@
               <article class="milestone" id="year-2010" aria-labelledby="title-2010">
                 <div class="milestone-image">
                   <img src="/media/place-2010.webp" alt="Weathered steel balconies on a terracotta-colored apartment courtyard." width="764" height="337" loading="lazy">
+                  <span class="image-year" aria-hidden="true">2010</span>
                 </div>
                 <div class="milestone-detail">
                   <p class="milestone-year label">2010 <span>Braga, Portugal</span></p>
@@ -189,6 +200,7 @@
               <article class="milestone" id="year-2014" aria-labelledby="title-2014">
                 <div class="milestone-image">
                   <img src="/media/place-2014.webp" alt="A cobbled lane winding past stone buildings toward a coastal harbor." width="764" height="337" loading="lazy">
+                  <span class="image-year" aria-hidden="true">2014</span>
                 </div>
                 <div class="milestone-detail">
                   <p class="milestone-year label">2014 <span>Galicia, Spain</span></p>
@@ -199,6 +211,7 @@
               <article class="milestone" id="year-2018" aria-labelledby="title-2018">
                 <div class="milestone-image">
                   <img src="/media/place-2018.webp" alt="An oak and stone library with wide steps leading toward a planted courtyard." width="764" height="337" loading="lazy">
+                  <span class="image-year" aria-hidden="true">2018</span>
                 </div>
                 <div class="milestone-detail">
                   <p class="milestone-year label">2018 <span>Aveiro, Portugal</span></p>
@@ -209,6 +222,7 @@
               <article class="milestone" id="year-2022" aria-labelledby="title-2022">
                 <div class="milestone-image">
                   <img src="/media/place-2022.webp" alt="Low white terraces, native planting, and a blue ocean seen from above." width="764" height="337" loading="lazy">
+                  <span class="image-year" aria-hidden="true">2022</span>
                 </div>
                 <div class="milestone-detail">
                   <p class="milestone-year label">2022 <span>Alentejo, Portugal</span></p>
@@ -219,6 +233,7 @@
               <article class="milestone" id="year-2026" aria-labelledby="title-2026">
                 <div class="milestone-image">
                   <img src="/media/place-2026.webp" alt="Evening light spilling from stone homes at the edge of an olive grove." width="764" height="337" loading="lazy">
+                  <span class="image-year" aria-hidden="true">2026</span>
                 </div>
                 <div class="milestone-detail">
                   <p class="milestone-year label">2026 <span>Ongoing</span></p>
