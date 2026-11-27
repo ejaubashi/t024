@@ -879,8 +879,6 @@ body:has(.film-dialog[open]) { overflow: hidden; }
   will-change: transform;
 }
 
-.film-frame { overflow: clip; }
-
 .voices-section {
   position: relative;
   isolation: isolate;
@@ -978,9 +976,10 @@ body:has(.film-dialog[open]) { overflow: hidden; }
   .image-year { display: none; }
 }
 
-.film-frame {
-  overflow: visible;
-  padding-bottom: clamp(100px, 25svh, 260px);
+.film-frame::after {
+  display: block;
+  height: clamp(100px, 25svh, 260px);
+  content: "";
 }
 
 .film-screen {
@@ -1022,7 +1021,7 @@ body:has(.film-dialog[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .film-frame { padding-bottom: 0; }
+  .film-frame::after { display: none; }
   .film-screen { position: static; }
   .voice-prelude p { transform: none; opacity: 1; }
 }
