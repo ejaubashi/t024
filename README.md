@@ -1,16 +1,25 @@
-# Stillform Studio
+# Kategora 20 Years
 
-An anniversary microsite for a fictional architecture practice. The studio, milestones, portraits, and film were created for this project.
+The published front end of [20.kategora.com](https://20.kategora.com/en), reproduced with permission confirmed by the user.
 
-## Run locally
+The original production JavaScript, CSS, fonts, images, English and Spanish pages, locale files, and content payloads are in `site/`. These include the original WebGL intro and scroll animations. Video, audio, subscription forms, and external links use the original services.
 
-With Node.js 22.12 or newer:
+The checkout contains the published production bundle. The original editable Nuxt source repository and CMS are separate services.
+
+Use Node.js 22 or newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Run `npm run build` to generate the static site in `dist/`. Use `npm run preview` to serve that build locally.
+The English page is at `/en/`. Spanish is at `/`.
 
-Edit the chapter content in `index.html` and replace media in `public/media/`. The mosaic in `src/mosaic.js` reads `archive.webp` as a contact sheet with four columns and three rows.
+`npm run build` creates `dist/` for a domain root. To deploy under the GitHub Pages project path, run the following command.
+
+```sh
+npm run build -- --base=/t024/
+npm run preview -- --base=/t024/
+```
+
+The build adjusts the deployment path and serves copies of the original optimized images locally. It clears the credential field embedded in the published runtime configuration.
