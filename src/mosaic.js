@@ -1,6 +1,8 @@
 const WIDTH = 780;
 const HEIGHT = 480;
 const TAU = Math.PI * 2;
+const SWEEP_END = 610;
+const DRAW_END = 1960;
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const mix = (from, to, fraction) => from + (to - from) * fraction;
 const ease = (t) => t * t * (3 - 2 * t);
@@ -111,8 +113,8 @@ export async function initializeMosaic(source) {
     return;
   }
 
-  const stage = hero.querySelector(".artwork-stage");
-  const copy = hero.querySelector(".hero-copy");
+  const stage = hero.querySelector(".hero-composition");
+  const title = hero.querySelector(".hero-title");
   const replay = hero.querySelector("#replay-mosaic");
   const enter = hero.querySelector("#enter-archive");
   const explore = hero.querySelector("#explore-story");
@@ -127,6 +129,7 @@ export async function initializeMosaic(source) {
   let onScreen = false;
   let mode = reducedMotion.matches || (location.hash && location.hash !== "#top") ? "formed" : "floating";
   let phaseStart = performance.now();
+  let replayOffset = 0;
 
   function updateControls() {
     const canEnter = mode === "floating";
@@ -153,53 +156,88 @@ export async function initializeMosaic(source) {
     if (!layout) return;
 
     const elapsed = now - phaseStart;
-    if (mode === "replaying" && elapsed >= 2100) setMode("gathering", now);
-    if (mode === "gathering" && elapsed >= 2250) setMode("formed", now);
+    if (mode === "replaying" && elapsed >= 1900) setMode("gathering", now);
+    if (mode === "gathering" && elapsed >= DRAW_END) setMode("formed", now);
+
+    const gatheringTime = now - phaseStart;
+    const strokeReveal = mode === "gathering" ? clamp((gatheringTime - 490) / (DRAW_END - 570)) * 1.055 : 0;
+    const titleSpread = mode === "gathering" ? ease(clamp((gatheringTime - 420) / 640))
+      : mode === "replaying" ? 1 - ease(clamp(gatheringTime / 620)) : Number(mode === "formed");
+    hero.style.setProperty("--title-spread", titleSpread);
 
     const time = reducedMotion.matches ? 0 : now / 1000;
     pointer.x = mix(pointer.x, targetPointer.x, 0.07);
     pointer.y = mix(pointer.y, targetPointer.y, 0.07);
-    const { width, height, stageX, stageY, scale, copyBounds } = layout;
+    const { width, height, stageX, stageY, scale, titleY } = layout;
     context.clearRect(0, 0, width, height);
 
     for (const card of cards) {
       const { depth, phase, lane, order } = card;
-      const gather = mode === "gathering"
-        ? ease(clamp((now - phaseStart - lane * 390 - order * 790) / 1010))
-        : mode === "replaying" ? 1 - ease(clamp(elapsed / 800)) : Number(mode === "formed");
-      if (!card.visible && gather < 0.18) continue;
+      const orbit = phase + time * (0.27 + depth * 0.25);
+      const driftX = card.x * width + Math.sin(orbit) * (17 + 29 * depth) - pointer.x * depth * 46;
+      const driftY = card.y * height + Math.cos(orbit) * (14 + 22 * depth) - pointer.y * depth * 30;
+      const driftWidth = mix(12, Math.min(166, width * 0.20), depth ** 2.7) * (0.74 + card.size * 0.48);
+      const onHeadline = Math.abs(driftY - titleY) < height * 0.095
+        && Math.abs(driftX - width / 2) < width * 0.32;
+      const driftAlpha = onHeadline ? 0.14 : mix(0.29, 0.85, depth);
+      const drawOrder = lane === 0 ? order * 0.57 : 0.47 + order * 0.53;
 
-      const orbit = phase + time * (0.29 + depth * 0.2);
-      const driftX = card.x * width + Math.sin(orbit) * (13 + 21 * depth) - pointer.x * depth * 29;
-      const driftY = card.y * height + Math.cos(orbit) * (11 + 17 * depth) - pointer.y * depth * 20;
-      const driftWidth = mix(14, Math.min(145, width * 0.19), depth ** 2.4) * (0.78 + card.size * 0.38);
-      const insideCopy = driftX > copyBounds.left - 32 && driftX < copyBounds.right + 32
-        && driftY > copyBounds.top - 25 && driftY < copyBounds.bottom + 25;
-      const driftAlpha = card.visible ? (insideCopy ? 0.15 : mix(0.4, 0.83, depth)) : 0;
+      let x = driftX;
+      let y = driftY;
+      let size = driftWidth;
+      let alpha = driftAlpha;
+      let soft = depth > 0.76 || depth < 0.16;
 
-      const motion = reducedMotion.matches ? 0 : Math.sin(time * 0.68 + phase) * 0.021;
-      const movingOrder = clamp(order + motion);
-      const point = movingOrder * 480;
-      const index = Math.min(479, Math.floor(point));
-      const [x, y, normalX, normalY] = card.stroke[index];
-      const [nextX, nextY] = card.stroke[index + 1];
-      const swell = 0.53 + 0.47 * Math.sin(order * TAU * 1.65 + lane * 1.9) ** 2;
-      const shimmer = reducedMotion.matches ? 1 : 0.88 + Math.sin(time * 1.9 - order * 21 + lane) * 0.27;
-      const edge = (card.offset * 18 + Math.sin(orbit) * 4) * swell;
-      const trailX = stageX + (mix(x, nextX, point - index) + normalX * edge) * scale;
-      const trailY = stageY + (mix(y, nextY, point - index) + normalY * edge) * scale;
-      const trailWidth = mix(8, 64, card.size ** 1.8) * swell * shimmer * scale;
+      if (mode === "floating" || (mode === "gathering" && gatheringTime < SWEEP_END)) {
+        if (!card.visible && mode === "floating") continue;
+        if (mode === "gathering") {
+          // The cloud collapses into a single fast arc. The pen stroke follows it.
+          const progress = ease(clamp((gatheringTime - depth * 105) / 510));
+          const apexX = width * 0.84 - order * width * 0.19;
+          const apexY = height * (0.16 + order * 0.6);
+          x = mix(driftX, apexX, progress) + Math.sin(Math.PI * progress) * width * 0.23;
+          y = mix(driftY, apexY, progress) - Math.sin(Math.PI * progress) * height * 0.22;
+          size *= 1 - progress * 0.78;
+          alpha *= (card.visible ? 1 : Math.sin(Math.PI * progress) * 0.7) * (1 - progress ** 3);
+          soft = soft || progress > 0.65;
+        }
+      } else {
+        const reveal = mode === "gathering" ? ease(clamp((strokeReveal - drawOrder) * 20 + 0.12)) : 1;
+        if (reveal === 0) continue;
+        const travelTime = mode === "formed" ? gatheringTime : mode === "replaying" ? replayOffset + gatheringTime : 0;
+        const travel = reducedMotion.matches ? 0 : travelTime / 1000 * (lane === 0 ? 0.072 : 0.061);
+        const movingOrder = (order + travel) % 1;
+        const point = movingOrder * 480;
+        const index = Math.min(479, Math.floor(point));
+        const [fromX, fromY, normalX, normalY] = card.stroke[index];
+        const [toX, toY] = card.stroke[index + 1];
+        const widthWave = 0.5 + 0.5 * Math.sin(movingOrder * TAU * 1.52 + lane * 1.9) ** 2;
+        const lens = 0.66 + Math.max(0, Math.cos(movingOrder * TAU * 2 - time * 1.85)) ** 9 * 0.69;
+        const spread = (card.offset * 24 + Math.sin(orbit) * 6) * widthWave;
+        const trailX = stageX + (mix(fromX, toX, point - index) + normalX * spread) * scale;
+        const trailY = stageY + (mix(fromY, toY, point - index) + normalY * spread) * scale;
+        const trailWidth = mix(6, 62, card.size ** 2.1) * widthWave * lens * scale;
+        const taper = lane === 0 ? 0.35 + 0.65 * ease(clamp(Math.min(movingOrder, 1 - movingOrder) * 19)) : 1;
 
-      // A perpendicular sweep keeps the same card visible as it joins the stroke.
-      const arc = Math.sin(Math.PI * gather) * (0.45 + depth * 0.55);
-      const cardX = mix(driftX, trailX, gather) + arc * (trailY - driftY) * 0.48;
-      const cardY = mix(driftY, trailY, gather) - arc * (trailX - driftX) * 0.48;
-      const cardWidth = mix(driftWidth, trailWidth, gather);
-      const cardHeight = cardWidth * card.ratio;
-      const softness = gather < 0.54 && (depth > 0.72 || depth < 0.17);
-      const image = softness ? photos[card.photo].soft : photos[card.photo].photo;
-      context.globalAlpha = mix(driftAlpha, mix(0.60, 1, depth), gather);
-      context.drawImage(image, cardX - cardWidth / 2, cardY - cardHeight / 2, cardWidth, cardHeight);
+        const disperse = mode === "replaying" ? ease(clamp(gatheringTime / 880)) : 0;
+        if (!card.visible && disperse === 1) continue;
+        x = mix(trailX, driftX, disperse);
+        y = mix(trailY, driftY, disperse);
+        size = mix(trailWidth * (0.35 + 0.65 * reveal), driftWidth, disperse);
+        alpha = mix(mix(0.65, 1, depth) * taper * reveal, card.visible ? driftAlpha : 0, disperse);
+        soft = (disperse > 0.55 && soft) || (depth > 0.94 && lens > 1.08);
+      }
+
+      // Keep the legibility of each half while the artwork passes behind it.
+      const titleCenter = width / 2 + Math.sign(x - width / 2) * width * 0.255 * titleSpread;
+      if (Math.abs(y - titleY) < 36 && Math.abs(x - titleCenter) < Math.min(147, width * 0.24)) {
+        alpha *= mix(1, 0.35, titleSpread);
+      }
+
+      const cardHeight = size * card.ratio;
+      const image = soft ? photos[card.photo].soft : photos[card.photo].photo;
+      context.globalAlpha = alpha;
+      context.drawImage(image, x - size / 2, y - cardHeight / 2, size, cardHeight);
     }
 
     if (onScreen && !document.hidden && !reducedMotion.matches) queueFrame();
@@ -208,7 +246,7 @@ export async function initializeMosaic(source) {
   function resize() {
     const bounds = hero.getBoundingClientRect();
     const art = stage.getBoundingClientRect();
-    const text = copy.getBoundingClientRect();
+    const text = title.getBoundingClientRect();
     const pixelRatio = Math.min(devicePixelRatio, 2);
     const scale = Math.min(art.width / WIDTH, art.height / HEIGHT);
 
@@ -218,12 +256,7 @@ export async function initializeMosaic(source) {
       stageX: art.left - bounds.left + (art.width - WIDTH * scale) / 2,
       stageY: art.top - bounds.top + (art.height - HEIGHT * scale) / 2,
       scale,
-      copyBounds: {
-        left: text.left - bounds.left,
-        right: text.right - bounds.left,
-        top: text.top - bounds.top,
-        bottom: text.bottom - bounds.top,
-      },
+      titleY: text.top - bounds.top + text.height / 2,
     };
     canvas.width = Math.round(bounds.width * pixelRatio);
     canvas.height = Math.round(bounds.height * pixelRatio);
@@ -247,7 +280,10 @@ export async function initializeMosaic(source) {
     if (focused) explore.focus({ preventScroll: true });
   });
   replay.addEventListener("click", () => {
-    if (mode === "formed") setMode("replaying");
+    if (mode === "formed") {
+      replayOffset = performance.now() - phaseStart;
+      setMode("replaying");
+    }
   });
   reducedMotion.addEventListener("change", () => setMode("formed"));
   hero.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {

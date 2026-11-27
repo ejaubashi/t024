@@ -113,6 +113,7 @@ let readingFrame = null;
 
 const filmFrame = document.querySelector(".film-frame");
 const portraits = document.querySelector(".portrait-field");
+const voicePrelude = document.querySelector(".voice-prelude");
 const origins = document.querySelector(".origins");
 const yearImages = Array.from(document.querySelectorAll(".milestone-image"));
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -127,9 +128,11 @@ function updateScrollEffects() {
 
   const height = innerHeight;
   const film = viewportProgress(filmFrame.getBoundingClientRect().top, height * 0.92, height * 0.24);
-  const minimumScale = innerWidth <= 640 ? 0.79 : 0.60;
+  const minimumScale = innerWidth <= 640 ? 0.76 : 0.51;
   filmFrame.style.setProperty("--film-scale", minimumScale + film * (1 - minimumScale));
 
+  const prelude = viewportProgress(voicePrelude.getBoundingClientRect().top, height * 0.86, height * 0.35);
+  voicePrelude.style.setProperty("--prelude", prelude);
   const drift = viewportProgress(portraits.getBoundingClientRect().top, height, height * 0.13);
   portraits.style.setProperty("--portraits", drift);
 
